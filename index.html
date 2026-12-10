@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="HACD is an assistive computer-input prototype that translates intentional head movement into cursor movement and mouse clicks.">
+  <title>HACD — Assistive Computer Input</title>
+  <style>
+:root {
+  color-scheme: light;
+  --ink: #171717;
+  --muted: #666666;
+  --soft: #8a8a8a;
+  --line: #e7e7e7;
+  --paper: #ffffff;
+  --page-width: 1080px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.site-header, main, .site-footer {
+  width: min(var(--page-width), calc(100% - 64px));
+  margin-inline: auto;
+}
+.site-header {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.wordmark { font-size: 18px; font-weight: 750; letter-spacing: -0.07em; }
+.wordmark-period, .heading-period { color: #888888; }
+nav { display: flex; gap: 32px; }
+nav a, .site-footer a { color: var(--muted); font-size: 13px; transition: color 160ms ease; }
+nav a:hover, .site-footer a:hover { color: var(--ink); }
+.hero { padding: 116px 0 112px; max-width: 790px; }
+.eyebrow {
+  margin: 0 0 20px;
+  color: var(--soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  line-height: 1.4;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(64px, 11vw, 112px);
+  font-weight: 720;
+  letter-spacing: -.095em;
+  line-height: .98;
+}
+.project-name { margin: 20px 0 0; color: #444444; font-size: clamp(16px, 2vw, 20px); letter-spacing: -.025em; }
+.hero-description { max-width: 570px; margin: 28px 0 26px; color: var(--muted); font-size: 18px; line-height: 1.7; }
+.text-link { display: inline-flex; gap: 10px; align-items: center; padding-bottom: 4px; border-bottom: 1px solid #a9a9a9; font-size: 13px; font-weight: 650; }
+.text-link span { color: var(--soft); }
+.content-section {
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr);
+  gap: 72px;
+  padding: 76px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 28px;
+}
+.section-heading h2, .demo-heading h2 {
+  margin: 0;
+  font-size: clamp(27px, 3.2vw, 38px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.2;
+}
+.section-copy { max-width: 630px; padding-top: 25px; }
+.section-copy p, .step p, .detail-item p, .implementation-note > p:last-child, .scope-note > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+.section-copy p + p { margin-top: 18px; }
+.steps { display: grid; }
+.step { display: grid; grid-template-columns: 48px 1fr; gap: 22px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.step:first-child { padding-top: 5px; }
+.step:last-child { border-bottom: 0; }
+.step-number { padding-top: 3px; color: var(--soft); font-size: 11px; font-variant-numeric: tabular-nums; }
+.step h3, .detail-item h3 { margin: 0 0 7px; font-size: 16px; font-weight: 620; letter-spacing: -.025em; }
+.details-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.detail-item { padding-top: 4px; }
+.detail-item p { font-size: 13px; }
+.implementation-note { grid-column: 2; margin-top: 8px; padding-top: 22px; border-top: 1px solid var(--line); }
+.implementation-note .eyebrow { margin-bottom: 10px; }
+.demo-section { padding: 76px 0 82px; border-top: 1px solid var(--line); scroll-margin-top: 28px; }
+.demo-heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 30px; }
+.demo-caption { max-width: 290px; margin: 0 0 4px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.video-shell {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #f7f7f7;
+  border: 1px solid var(--line);
+}
+.video-shell iframe, .video-shell video { display: block; width: 100%; height: 100%; border: 0; background: #111111; }
+.video-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.play-mark { display: grid; width: 48px; height: 48px; place-items: center; padding-left: 3px; border: 1px solid #d4d4d4; border-radius: 50%; color: #555555; font-size: 14px; }
+.placeholder-title { margin: 17px 0 3px; font-size: 14px; font-weight: 650; }
+.placeholder-copy { margin: 0; color: var(--soft); font-size: 12px; }
+.video-footnote { margin: 11px 0 0; color: var(--soft); font-size: 11px; }
+.video-footnote code { color: #555555; font-size: inherit; }
+.scope-note { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.2fr); gap: 72px; padding: 26px 0 54px; border-top: 1px solid var(--line); }
+.scope-note .eyebrow { margin-top: 4px; }
+.scope-note > p:last-child { max-width: 630px; }
+.site-footer { display: flex; justify-content: space-between; gap: 20px; padding: 22px 0 28px; border-top: 1px solid var(--line); color: var(--soft); font-size: 11px; }
+
+@media (max-width: 720px) {
+  .site-header, main, .site-footer { width: min(100% - 40px, var(--page-width)); }
+  .site-header { min-height: 70px; }
+  nav { gap: 17px; }
+  nav a { font-size: 12px; }
+  .hero { padding: 88px 0 82px; }
+  .content-section, .scope-note { grid-template-columns: 1fr; gap: 22px; padding: 58px 0; }
+  .section-copy { padding-top: 0; }
+  .details-grid { grid-template-columns: 1fr; gap: 22px; }
+  .implementation-note { grid-column: 1; margin-top: 4px; }
+  .demo-section { padding: 58px 0 64px; }
+  .demo-heading { display: block; }
+  .demo-caption { margin-top: 14px; }
+}
+@media (max-width: 420px) {
+  .site-header, main, .site-footer { width: calc(100% - 32px); }
+  nav { gap: 12px; }
+  nav a { font-size: 11px; }
+  .eyebrow { font-size: 9px; }
+  .project-name { max-width: 320px; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="HACD home">HACD<span class="wordmark-period">.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#overview">Overview</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#demo">Demo</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="overview">
+      <p class="eyebrow">ASSISTIVE TECHNOLOGY · PROJECT PROTOTYPE</p>
+      <h1>HACD<span class="heading-period">.</span></h1>
+      <p class="project-name">Head-motion-Enabled Assistive Computer-input Device</p>
+      <p class="hero-description">
+        An alternative way to interact with a computer through intentional head movement.
+      </p>
+      <a class="text-link" href="#demo">See the prototype in action <span aria-hidden="true">↘</span></a>
+    </section>
+
+    <section class="content-section intro-section">
+      <div class="section-heading">
+        <p class="eyebrow">01 / OVERVIEW</p>
+        <h2>Computer access,<br>through a different input.</h2>
+      </div>
+      <div class="section-copy">
+        <p>
+          HACD is a working assistive-technology prototype that translates intentional head
+          movements into cursor movement and mouse-click actions. It is designed as an
+          alternative to a conventional hand-operated mouse for people with severe upper-limb
+          motor impairment who retain voluntary head movement.
+        </p>
+        <p>
+          The aim is to demonstrate a complete interaction path: sensing human movement,
+          interpreting it as computer input, and delivering that input through a standard
+          interface.
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section" id="how-it-works">
+      <div class="section-heading">
+        <p class="eyebrow">02 / OPERATION</p>
+        <h2>How it works</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <span class="step-number">01</span>
+          <div>
+            <h3>Sense movement</h3>
+            <p>An inertial measurement unit captures the user's head motion.</p>
+          </div>
+        </article>
+        <article class="step">
+          <span class="step-number">02</span>
+          <div>
+            <h3>Interpret movement</h3>
+            <p>Embedded signal processing filters the motion data, applies a dead zone and sensitivity scaling, and detects deliberate click gestures.</p>
+          </div>
+        </article>
+        <article class="step">
+          <span class="step-number">03</span>
+          <div>
+            <h3>Send computer input</h3>
+            <p>The interpreted commands are sent to the computer as standard USB HID mouse reports.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section details-section">
+      <div class="section-heading">
+        <p class="eyebrow">03 / PROTOTYPE</p>
+        <h2>What the prototype demonstrates</h2>
+      </div>
+      <div class="details-grid">
+        <div class="detail-item">
+          <h3>Cursor control</h3>
+          <p>Real-time horizontal and vertical cursor movement driven by head motion.</p>
+        </div>
+        <div class="detail-item">
+          <h3>Mouse clicks</h3>
+          <p>Deliberate gestures are interpreted as left- and right-click actions.</p>
+        </div>
+        <div class="detail-item">
+          <h3>Standard interface</h3>
+          <p>The computer recognises the prototype as a USB HID mouse, without requiring a dedicated host application.</p>
+        </div>
+      </div>
+      <div class="implementation-note">
+        <p class="eyebrow">CURRENT IMPLEMENTATION</p>
+        <p>
+          The working prototype uses an STM32F103C8T6 microcontroller and an MPU6050
+          inertial measurement unit. Its firmware includes startup bias correction,
+          low-pass filtering, a motion dead zone, sensitivity scaling and state-based
+          gesture detection.
+        </p>
+      </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+      <div class="demo-heading">
+        <div>
+          <p class="eyebrow">04 / DEMONSTRATION</p>
+          <h2>See HACD in action.</h2>
+        </div>
+        <p class="demo-caption">A demonstration of head-controlled cursor movement and mouse-click input.</p>
+      </div>
+      <div class="video-shell" id="demo-player" aria-label="Project demonstration video">
+        <div class="video-placeholder">
+          <span class="play-mark" aria-hidden="true">▶</span>
+          <p class="placeholder-title">Demo video</p>
+          <p class="placeholder-copy">The project demonstration will appear here.</p>
+        </div>
+      </div>
+      <p class="video-footnote" id="video-status">Add your YouTube URL to the YOUTUBE_URL setting near the bottom of this file.</p>
+    </section>
+
+    <section class="scope-note">
+      <p class="eyebrow">PROJECT SCOPE</p>
+      <p>
+        HACD is an assistive-technology proof of concept. It is a prototype for demonstrating
+        an alternative computer-input method, not a clinically validated medical device.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>HACD · Assistive Computer Input</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <script>
+    // Paste your YouTube video URL between the quotes below.
+    // Example: "https://youtu.be/abcdefghijk"
+    const YOUTUBE_URL = "https://youtube.com/shorts/b3P2DEV7QPg";
+
+    (() => {
+      const player = document.getElementById("demo-player");
+      const status = document.getElementById("video-status");
+      if (!player || !status) return;
+
+      function getYouTubeId(value) {
+        if (!value) return "";
+        const input = String(value).trim();
+        if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+        try {
+          const url = new URL(input);
+          const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+          if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
+          if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+            if (url.pathname === "/watch") return url.searchParams.get("v") || "";
+            const parts = url.pathname.split("/").filter(Boolean);
+            const marker = parts.findIndex((part) => ["embed", "shorts", "live"].includes(part));
+            if (marker >= 0) return parts[marker + 1] || "";
+          }
+        } catch (_) {
+          return "";
+        }
+        return "";
+      }
+
+      const videoId = getYouTubeId(YOUTUBE_URL);
+      if (!videoId) return;
+
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+      frame.title = "HACD project demonstration";
+      frame.loading = "lazy";
+      frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      player.replaceChildren(frame);
+      status.textContent = "Project demonstration video.";
+    })();
+  </script>
+</body>
+</html>
