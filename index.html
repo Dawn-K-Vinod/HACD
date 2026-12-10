@@ -103,8 +103,10 @@ h1 {
 .demo-heading { display: flex; align-items: end; justify-content: space-between; gap: 36px; margin-bottom: 30px; }
 .demo-caption { max-width: 290px; margin: 0 0 4px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .video-shell {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  width: min(100%, 380px);
+  aspect-ratio: 9 / 16;
+  max-height: 80vh;
+  margin-inline: auto;
   overflow: hidden;
   background: #f7f7f7;
   border: 1px solid var(--line);
@@ -287,9 +289,9 @@ h1 {
     const YOUTUBE_URL = "https://youtube.com/shorts/b3P2DEV7QPg";
 
     (() => {
-      const player = document.getElementById("demo-player");
+      const playerContainer = document.getElementById("demo-player");
       const status = document.getElementById("video-status");
-      if (!player || !status) return;
+      if (!playerContainer || !status) return;
 
       function getYouTubeId(value) {
         if (!value) return "";
@@ -297,7 +299,7 @@ h1 {
         if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
         try {
           const url = new URL(input);
-          const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+          const host = url.hostname.toLowerCase().replace(/^www\./, "");
           if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || "";
           if (host === "youtube.com" || host.endsWith(".youtube.com")) {
             if (url.pathname === "/watch") return url.searchParams.get("v") || "";
@@ -315,14 +317,42 @@ h1 {
       if (!videoId) return;
 
       const frame = document.createElement("iframe");
-      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`;
+      frame.id = "hacd-youtube-player";
+      frame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}&playsinline=1&controls=1&rel=0`;
       frame.title = "HACD project demonstration";
       frame.loading = "lazy";
       frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen";
       frame.referrerPolicy = "strict-origin-when-cross-origin";
       frame.allowFullscreen = true;
-      player.replaceChildren(frame);
-      status.textContent = "Project demonstration video.";
+      playerContainer.replaceChildren(frame);
+      status.textContent = "Loading demonstration video…";
+
+      // Use YouTube's documented IFrame API to mute as soon as the player is ready.
+      window.onYouTubeIframeAPIReady = () => {
+        new YT.Player(frame, {
+          events: {
+            onReady(event) {
+              event.target.mute();
+              event.target.setVolume(0);
+              status.textContent = "Project demonstration video · muted by default.";
+            },
+            onStateChange(event) {
+              if (event.data === YT.PlayerState.PLAYING) {
+                event.target.mute();
+                event.target.setVolume(0);
+              }
+            },
+            onError(event) {
+              status.textContent = `The video could not be loaded (YouTube error ${event.data}).`;
+            }
+          }
+        });
+      };
+
+      const apiScript = document.createElement("script");
+      apiScript.src = "https://www.youtube.com/iframe_api";
+      apiScript.async = true;
+      document.head.appendChild(apiScript);
     })();
   </script>
 </body>
